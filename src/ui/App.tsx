@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { DemoPage } from "./DemoPage";
+import { OwnerPage } from "./owner/OwnerPage";
 import { PayPage } from "./PayPage";
 import { TillPage } from "./TillPage";
 
@@ -15,6 +16,7 @@ function useHash(): string {
 
 export function App() {
   const [, page, code] = useHash().split("/");
+  if (page === "owner") return <OwnerPage />;
   if (page === "demo") return <DemoPage />;
   if (page === "pay") return <PayPage payAddress={code ?? ""} />;
   return <TillPage code={page === "till" ? code : undefined} />;
