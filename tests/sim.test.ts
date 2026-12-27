@@ -44,6 +44,15 @@ describe("simulated payment", () => {
     expect(check).toMatchObject({ kind: "payment", amount: 25n * 10n ** 17n });
   });
 
+  it("says so when the node is not running", async () => {
+    const down = (async () => {
+      throw new TypeError("Failed to fetch");
+    }) as unknown as typeof fetch;
+    await expect(simulatePayment({ url: "x", payAddress, amount: 1n, fetcher: down })).rejects.toThrow(
+      /Cannot reach the simulation node/,
+    );
+  });
+
   it("refuses a zero amount", async () => {
     const { fetcher } = node("anvil/v1.11.0");
     await expect(simulatePayment({ url: "x", payAddress, amount: 0n, fetcher })).rejects.toThrow(/above zero/);

@@ -2,6 +2,7 @@ import type { UserKeyring } from "@anomaorg/anoma-app-sdk";
 import { useState } from "react";
 import { pairingCode, payAddressOf, stallKeyring } from "../../core/keys";
 import { backupCode, seal, seedFromBackupCode, unseal, type Sealed } from "../../owner/vault";
+import { phoneSite } from "../simNode";
 import { SetupView } from "./SetupView";
 import { StallView } from "./StallView";
 
@@ -44,7 +45,7 @@ export function OwnerPage() {
     );
   }
 
-  const site = `${location.origin}${location.pathname}`;
+  const site = phoneSite(`${location.origin}${location.pathname}`, import.meta.env.VITE_LAN_IP ?? "");
   return (
     <StallView
       name={stall.name}

@@ -6,6 +6,8 @@ export async function rpc<T>(fetcher: typeof fetch, url: string, method: string,
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+  }).catch(() => {
+    throw new Error("Cannot reach the simulation node. Start it with: npm run sim:start");
   });
   const body = (await res.json()) as { result?: T; error?: { message: string } };
   if (body.error) throw new Error(`${method}: ${body.error.message}`);
