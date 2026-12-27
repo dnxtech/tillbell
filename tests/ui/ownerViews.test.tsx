@@ -40,4 +40,13 @@ describe("owner views", () => {
     fireEvent.click(screen.getByRole("button", { name: "I have written it down" }));
     expect(saved).toHaveBeenCalled();
   });
+
+  it("says on every screen that the payments are simulated", () => {
+    const banner = "Simulated payments. No real money.";
+    render(<SetupView hasStall={false} onCreate={vi.fn()} onUnlock={vi.fn()} onRestore={vi.fn()} />);
+    expect(screen.getByText(banner)).toBeTruthy();
+    cleanup();
+    render(<StallView name="N" payUrl="u" pairingUrl="p" backup="abcd 1234" onBackupSaved={vi.fn()} />);
+    expect(screen.getByText(banner)).toBeTruthy();
+  });
 });

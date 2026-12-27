@@ -13,6 +13,7 @@ export function StallView(p: {
   if (p.backup) {
     return (
       <main>
+        <SimBanner />
         <h1>Write down your backup code</h1>
         <p><code>{p.backup}</code></p>
         <p className="warn">This code restores the stall. Keep it private. It is shown only once.</p>

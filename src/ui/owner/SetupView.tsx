@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SimBanner } from "../SimBanner";
 
 export interface SetupViewProps {
   hasStall: boolean;
@@ -20,6 +21,7 @@ export function SetupView(p: SetupViewProps) {
   };
   return (
     <main>
+      <SimBanner />
       <h1>{p.hasStall ? "Unlock your stall" : restoring ? "Restore your stall" : "Create your stall"}</h1>
       <form
         onSubmit={(e) => {
