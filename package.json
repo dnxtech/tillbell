@@ -1,0 +1,44 @@
+{
+  "name": "tillbell",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "spike:keys": "tsx scripts/spike/keys.ts",
+    "spike:watch": "tsx scripts/spike/watch.ts",
+    "spike:cashout": "tsx scripts/spike/cashout.ts",
+    "spike:spend-with-till-keys": "tsx scripts/spike/spendWithTillKeys.ts",
+    "demo:publish": "tsx scripts/demo/publish.ts",
+    "demo:verify": "tsx scripts/demo/verify.ts"
+  },
+  "dependencies": {
+    "@anomaorg/anoma-app-sdk": "2.0.1",
+    "@anomaorg/arm-bindings": "2.0.0",
+    "qrcode": "1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "viem": "2.58.15",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "^22.10.0",
+    "@types/qrcode": "1.5.6",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "jsdom": "31.3.0",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}
