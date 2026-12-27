@@ -11,12 +11,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
-    "spike:keys": "tsx scripts/spike/keys.ts",
-    "spike:watch": "tsx scripts/spike/watch.ts",
-    "spike:cashout": "tsx scripts/spike/cashout.ts",
-    "spike:spend-with-till-keys": "tsx scripts/spike/spendWithTillKeys.ts",
-    "demo:publish": "tsx scripts/demo/publish.ts",
-    "demo:verify": "tsx scripts/demo/verify.ts"
+    "sim:start": "tsx scripts/sim/start.ts",
+    "sim:check": "tsx scripts/sim/check.ts",
+    "sim:record": "tsx scripts/sim/record.ts"
   },
   "dependencies": {
     "@anomaorg/anoma-app-sdk": "2.0.1",
