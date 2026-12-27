@@ -25,6 +25,12 @@ describe("TillView", () => {
     expect(screen.queryByRole("link")).toBeNull();
   });
 
+  it("does not claim to be listening when it plays a recording", () => {
+    render(<TillView {...base} status="listening" recorded />);
+    expect(screen.getByText("Playing a recording")).toBeTruthy();
+    expect(screen.queryByText(/^Listening/)).toBeNull();
+  });
+
   it("never looks like it works when it does not", () => {
     render(<TillView {...base} status="stale" missed />);
     expect(screen.getByRole("alert").textContent).toContain("Not listening");

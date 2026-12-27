@@ -8,6 +8,7 @@ export interface TillViewProps {
   status: "idle" | "listening" | "stale";
   lastOk?: number;
   missed: boolean;
+  recorded?: boolean;
   payments: (Payment & { at: number })[];
   notices: Notice[];
   onStart(): void;
@@ -26,7 +27,9 @@ export function TillView(p: TillViewProps) {
       {p.status === "idle" && <button onClick={p.onStart}>Start listening</button>}
       {p.status === "stale" && <p role="alert" className="warn">Not listening. Check the simulation node.</p>}
       {p.status === "listening" && (
-        <p className="ok">Listening{p.lastOk ? `, last check ${time(p.lastOk)}` : ""}</p>
+        <p className="ok">
+          {p.recorded ? "Playing a recording" : `Listening${p.lastOk ? `, last check ${time(p.lastOk)}` : ""}`}
+        </p>
       )}
       {p.missed && <p className="warn">The till was away and may have missed payments.</p>}
       <section role="status" className="latest">

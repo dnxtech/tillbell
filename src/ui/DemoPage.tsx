@@ -13,7 +13,7 @@ export function DemoPage() {
   const chain = useMemo(() => recordedChain(data), []);
   const till = useTill(keys, chain, hashes, false);
   return (
-    <TillView {...till} name={data.name} onStart={till.start}>
+    <TillView {...till} name={data.name} onStart={till.start} recorded>
       <p className="warn">
         A recording of simulated payments on a local copy of BNB Chain. Your browser opens and checks each record
         again before it speaks.
