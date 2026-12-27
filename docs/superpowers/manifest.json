@@ -2,17 +2,17 @@
   "project": "tillbell",
   "spec": "docs/superpowers/specs/2026-12-26-tillbell-design.md",
   "subsystems": [
-    "payment-check",
+    "core",
     "till",
     "owner",
     "release"
   ],
   "tasks": [
     {
-      "id": "payment-check:1.1",
-      "subsystem": "payment-check",
+      "id": "core:1.1",
+      "subsystem": "core",
       "title": "Project scaffold that loads the SDK in Node",
-      "plan": "docs/superpowers/plans/2026-12-26-payment-check.md",
+      "plan": "docs/superpowers/plans/2026-12-27-core.md",
       "depends_on": [],
       "effort": "medium",
       "model_tier": "standard",
@@ -45,15 +45,15 @@
       "commit": "chore: scaffold project that loads the AnomaPay SDK in Node",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
-      "id": "payment-check:1.2",
-      "subsystem": "payment-check",
+      "id": "core:1.2",
+      "subsystem": "core",
       "title": "BNB Chain reader",
-      "plan": "docs/superpowers/plans/2026-12-26-payment-check.md",
+      "plan": "docs/superpowers/plans/2026-12-27-core.md",
       "depends_on": [
-        "payment-check:1.1"
+        "core:1.1"
       ],
       "effort": "medium",
       "model_tier": "standard",
@@ -82,15 +82,15 @@
       "commit": "feat: read adapter logs, receipts and spent notes from BNB Chain",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
-      "id": "payment-check:1.3",
-      "subsystem": "payment-check",
+      "id": "core:1.3",
+      "subsystem": "core",
       "title": "Stall keys and the pairing code",
-      "plan": "docs/superpowers/plans/2026-12-26-payment-check.md",
+      "plan": "docs/superpowers/plans/2026-12-27-core.md",
       "depends_on": [
-        "payment-check:1.1"
+        "core:1.1"
       ],
       "effort": "high",
       "model_tier": "top",
@@ -121,16 +121,16 @@
       "commit": "feat: derive stall keys and pair a till with a read-only code",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
-      "id": "payment-check:1.4",
-      "subsystem": "payment-check",
+      "id": "core:1.4",
+      "subsystem": "core",
       "title": "Open a record and check it",
-      "plan": "docs/superpowers/plans/2026-12-26-payment-check.md",
+      "plan": "docs/superpowers/plans/2026-12-27-core.md",
       "depends_on": [
-        "payment-check:1.1",
-        "payment-check:1.3"
+        "core:1.1",
+        "core:1.3"
       ],
       "effort": "xhigh",
       "model_tier": "top",
@@ -166,18 +166,18 @@
       "commit": "feat: open a payment record and check it belongs to this stall",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
-      "id": "payment-check:1.5",
-      "subsystem": "payment-check",
+      "id": "core:1.5",
+      "subsystem": "core",
       "title": "Turn chain logs into confirmed payments",
-      "plan": "docs/superpowers/plans/2026-12-26-payment-check.md",
+      "plan": "docs/superpowers/plans/2026-12-27-core.md",
       "depends_on": [
-        "payment-check:1.1",
-        "payment-check:1.2",
-        "payment-check:1.3",
-        "payment-check:1.4"
+        "core:1.1",
+        "core:1.2",
+        "core:1.3",
+        "core:1.4"
       ],
       "effort": "high",
       "model_tier": "top",
@@ -220,226 +220,140 @@
       "status": "pending"
     },
     {
-      "id": "payment-check:1.6",
-      "subsystem": "payment-check",
-      "title": "AnomaPay backend and indexer clients",
-      "plan": "docs/superpowers/plans/2026-12-26-payment-check.md",
+      "id": "core:1.6",
+      "subsystem": "core",
+      "title": "Let the chain reader point at another node",
+      "plan": "docs/superpowers/plans/2026-12-27-core.md",
       "depends_on": [
-        "payment-check:1.1"
+        "core:1.1",
+        "core:1.2"
+      ],
+      "effort": "medium",
+      "model_tier": "standard",
+      "files": {
+        "create": [],
+        "modify": [
+          "src/chain/rpc.ts"
+        ],
+        "test": [
+          "tests/rpcTargets.test.ts"
+        ]
+      },
+      "provides": [
+        "interface Rpcs { logRpcs: readonly { url: string; maxRange: number }[]; checkRpc: string }",
+        "simRpcs(url: string): Rpcs",
+        "createChain(fetcher?: typeof fetch, rpcs?: Rpcs): Chain"
+      ],
+      "requires": [
+        "createChain(fetcher?: typeof fetch): Chain"
+      ],
+      "gate": {
+        "run": "npx vitest run tests/rpcTargets.test.ts tests/rpc.test.ts && npm run typecheck",
+        "expect": "PASS"
+      },
+      "commit": "feat: let the chain reader use a local node",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "core:1.7",
+      "subsystem": "core",
+      "title": "Simulated payments",
+      "plan": "docs/superpowers/plans/2026-12-27-core.md",
+      "depends_on": [
+        "core:1.1",
+        "core:1.3",
+        "core:1.4"
       ],
       "effort": "high",
       "model_tier": "top",
       "files": {
         "create": [
-          "src/anomapay/backend.ts",
-          "src/anomapay/indexer.ts"
+          "src/sim/node.ts",
+          "src/sim/record.ts",
+          "src/sim/pay.ts"
         ],
         "modify": [],
         "test": [
-          "tests/anomapay.test.ts",
-          "tests/rawConfig.ts"
+          "tests/sim.test.ts"
         ]
       },
       "provides": [
-        "bscChainConfig(fetcher?: typeof fetch): Promise<SupportedChainConfig>",
-        "toChainConfig(raw: RawChainConfig): SupportedChainConfig",
-        "wire(parameters: Parameters): unknown",
-        "estimateFee(parameters: Parameters, fetcher?: typeof fetch): Promise<bigint>",
-        "submitTransaction(parameters: Parameters, fetcher?: typeof fetch): Promise<string>",
-        "transactionResult(requestId: string, fetcher?: typeof fetch): Promise<{ status: string; transactionHash?: string; error?: string }>",
-        "indexerRecords(discovery: { privateKey: Uint8Array; publicKey: Uint8Array }, fetcher?: typeof fetch): Promise<EncryptedResource[]>"
-      ],
-      "requires": [
-        "BSC: pinned chain 56 constants from src/chain/bsc",
-        "strip(h: string): string; hexToU8(h: string): Uint8Array<ArrayBuffer>; b64ToHex(b64: string): string"
-      ],
-      "gate": {
-        "run": "npx vitest run tests/anomapay.test.ts && npm run typecheck",
-        "expect": "PASS"
-      },
-      "commit": "feat: add small clients for the AnomaPay backend and indexer",
-      "human_gate": false,
-      "allow_empty": false,
-      "status": "pending"
-    },
-    {
-      "id": "payment-check:1.7",
-      "subsystem": "payment-check",
-      "title": "Scripts to create the test stall and watch for its payment",
-      "plan": "docs/superpowers/plans/2026-12-26-payment-check.md",
-      "depends_on": [
-        "payment-check:1.1",
-        "payment-check:1.2",
-        "payment-check:1.3",
-        "payment-check:1.5",
-        "payment-check:1.6"
-      ],
-      "effort": "medium",
-      "model_tier": "top",
-      "files": {
-        "create": [
-          "scripts/spike/files.ts",
-          "scripts/spike/keys.ts",
-          "scripts/spike/watch.ts",
-          "scripts/spike/checkEvidence.mjs"
-        ],
-        "modify": [],
-        "test": [
-          "tests/spikeFiles.test.ts"
-        ]
-      },
-      "provides": [
-        "loadSeed(path?: string): Uint8Array<ArrayBuffer>",
-        "createSeed(path?: string): Uint8Array<ArrayBuffer>",
-        "addEvidence(key: string, value: object, path?: string): void",
-        "node scripts/spike/checkEvidence.mjs received|done prints PASS"
-      ],
-      "requires": [
-        "BSC: pinned chain 56 constants from src/chain/bsc",
-        "stallKeyring(seed: Uint8Array<ArrayBuffer>): UserKeyring",
-        "payAddressOf(keyring: UserKeyring): string",
-        "tillKeys(name: string, payAddress: string, encryptionKeyHex: string): TillKeys",
-        "inspectTransaction(chain: Chain, keys: TillKeys, txHash: string, announced: Set<string>): Promise<ScanResult>",
-        "createChain(fetcher?: typeof fetch): Chain",
-        "scanRange(chain: Chain, keys: TillKeys, from: number, to: number, announced: Set<string>): Promise<ScanResult>",
-        "indexerRecords(discovery: { privateKey: Uint8Array; publicKey: Uint8Array }, fetcher?: typeof fetch): Promise<EncryptedResource[]>"
-      ],
-      "gate": {
-        "run": "npx vitest run tests/spikeFiles.test.ts && npm run typecheck",
-        "expect": "PASS"
-      },
-      "commit": "feat: add scripts that create a test stall and watch for its payment",
-      "human_gate": false,
-      "allow_empty": false,
-      "status": "pending"
-    },
-    {
-      "id": "payment-check:1.8",
-      "subsystem": "payment-check",
-      "title": "HUMAN \u2014 receive a real payment",
-      "plan": "docs/superpowers/plans/2026-12-26-payment-check.md",
-      "depends_on": [
-        "payment-check:1.7"
-      ],
-      "effort": "medium",
-      "model_tier": "top",
-      "files": {
-        "create": [
-          "docs/evidence/payment-check.json"
-        ],
-        "modify": [],
-        "test": []
-      },
-      "provides": [
-        "docs/evidence/payment-check.json with received.ok"
-      ],
-      "requires": [
-        "node scripts/spike/checkEvidence.mjs received|done prints PASS"
-      ],
-      "gate": {
-        "run": "node scripts/spike/checkEvidence.mjs received",
-        "expect": "PASS"
-      },
-      "commit": "docs: record the first real payment matched on-chain",
-      "human_gate": true,
-      "gate_profile": "wallet",
-      "allow_empty": false,
-      "status": "pending"
-    },
-    {
-      "id": "payment-check:1.9",
-      "subsystem": "payment-check",
-      "title": "Cash out",
-      "plan": "docs/superpowers/plans/2026-12-26-payment-check.md",
-      "depends_on": [
-        "payment-check:1.2",
-        "payment-check:1.3",
-        "payment-check:1.4",
-        "payment-check:1.6",
-        "payment-check:1.7"
-      ],
-      "effort": "xhigh",
-      "model_tier": "top",
-      "files": {
-        "create": [
-          "src/owner/notes.ts",
-          "src/owner/cashout.ts",
-          "scripts/spike/cashout.ts",
-          "scripts/spike/spendWithTillKeys.ts"
-        ],
-        "modify": [],
-        "test": [
-          "tests/cashout.test.ts"
-        ]
-      },
-      "provides": [
-        "interface Note { resource: AppResource; nullifier: string; amount: bigint }",
-        "spendableNotes(keyring: UserKeyring, records: { payload: string }[], isSpent: (nullifier: string) => Promise<boolean>): Promise<Note[]>",
-        "type Destination = { kind: \"anomapay\"; keys: UserPublicKeys } | { kind: \"evm\"; address: ",
-        " }",
-        "parseDestination(text: string): Destination",
-        "interface CashOutPlan { total: bigint; fee: bigint; amount: bigint; notes: number; remaining: number; parameters: Parameters }",
-        "planCashOut(input: { keyring: UserKeyring; notes: Note[]; destination: Destination; chain: SupportedChainConfig; estimate: (p: Parameters) => Promise<bigint>; signingKey?: Uint8Array<ArrayBuffer> }): Promise<CashOutPlan>",
-        "sendCashOut(plan: CashOutPlan, io?: { submit; result; wait }): Promise<string>"
-      ],
-      "requires": [
-        "checkRecord(keys: TillKeys, blobHex: string, tagHex?: string): Check",
-        "stallKeyring(seed: Uint8Array<ArrayBuffer>): UserKeyring",
-        "payAddressOf(keyring: UserKeyring): string",
-        "tillKeys(name: string, payAddress: string, encryptionKeyHex: string): TillKeys",
-        "bscChainConfig(fetcher?: typeof fetch): Promise<SupportedChainConfig>",
-        "toChainConfig(raw: RawChainConfig): SupportedChainConfig",
-        "estimateFee(parameters: Parameters, fetcher?: typeof fetch): Promise<bigint>",
-        "submitTransaction(parameters: Parameters, fetcher?: typeof fetch): Promise<string>",
-        "transactionResult(requestId: string, fetcher?: typeof fetch): Promise<{ status: string; transactionHash?: string; error?: string }>",
-        "indexerRecords(discovery: { privateKey: Uint8Array; publicKey: Uint8Array }, fetcher?: typeof fetch): Promise<EncryptedResource[]>",
-        "createChain(fetcher?: typeof fetch): Chain",
-        "loadSeed(path?: string): Uint8Array<ArrayBuffer>",
-        "addEvidence(key: string, value: object, path?: string): void",
-        "record(to: UserPublicKeys, o?: RecordOptions): { blob: ",
+        "rpc<T>(fetcher: typeof fetch, url: string, method: string, params: unknown[]): Promise<T>",
+        "requireAnvil(fetcher: typeof fetch, url: string): Promise<void>",
+        "switchOffProofs(url: string, fetcher?: typeof fetch): Promise<void>",
+        "simulatedRecord(to: UserPublicKeys, amount: bigint): { blob: ",
         "; tag: ",
-        "; commitment: string } from tests/fixtures"
+        " }",
+        "simulatePayment(input: { url: string; payAddress: string; amount: bigint; fetcher?: typeof fetch }): Promise<{ txHash: ",
+        " }>"
+      ],
+      "requires": [
+        "BSC: pinned chain 56 constants from src/chain/bsc",
+        "strip(h: string): string; hexToU8(h: string): Uint8Array<ArrayBuffer>; b64ToHex(b64: string): string",
+        "stallKeyring(seed: Uint8Array<ArrayBuffer>): UserKeyring",
+        "payAddressOf(keyring: UserKeyring): string",
+        "tillKeys(name: string, payAddress: string, encryptionKeyHex: string): TillKeys",
+        "checkRecord(keys: TillKeys, blobHex: string, tagHex?: string): Check"
       ],
       "gate": {
-        "run": "npx vitest run tests/cashout.test.ts && npm run typecheck",
+        "run": "npx vitest run tests/sim.test.ts && npm run typecheck",
         "expect": "PASS"
       },
-      "commit": "feat: plan and send a whole-note cash out",
+      "commit": "feat: simulate a payment on a local fork",
       "human_gate": false,
       "allow_empty": false,
       "status": "pending"
     },
     {
-      "id": "payment-check:1.10",
-      "subsystem": "payment-check",
-      "title": "HUMAN \u2014 refuse a thief, withdraw, look at BscScan",
-      "plan": "docs/superpowers/plans/2026-12-26-payment-check.md",
+      "id": "core:1.8",
+      "subsystem": "core",
+      "title": "Start the fork and check it end to end",
+      "plan": "docs/superpowers/plans/2026-12-27-core.md",
       "depends_on": [
-        "payment-check:1.8",
-        "payment-check:1.9"
+        "core:1.3",
+        "core:1.5",
+        "core:1.6",
+        "core:1.7"
       ],
       "effort": "medium",
       "model_tier": "top",
       "files": {
-        "create": [],
-        "modify": [
-          "docs/evidence/payment-check.json"
+        "create": [
+          "scripts/sim/fork.ts",
+          "scripts/sim/start.ts",
+          "scripts/sim/check.ts"
         ],
-        "test": []
+        "modify": [
+          "package.json"
+        ],
+        "test": [
+          "tests/fork.test.ts"
+        ]
       },
       "provides": [
-        "the real payment check passed"
+        "anvilArgs(options: { port: number; lan: boolean }): string[]",
+        "startFork(options: { port: number; lan: boolean }): Promise<{ url: string; stop(): void }>",
+        "npm run sim:start and npm run sim:check"
       ],
       "requires": [
-        "docs/evidence/payment-check.json with received.ok"
+        "createChain(fetcher?: typeof fetch, rpcs?: Rpcs): Chain",
+        "simRpcs(url: string): Rpcs",
+        "scanRange(chain: Chain, keys: TillKeys, from: number, to: number, announced: Set<string>): Promise<ScanResult>",
+        "stallKeyring(seed: Uint8Array<ArrayBuffer>): UserKeyring",
+        "payAddressOf(keyring: UserKeyring): string",
+        "tillKeys(name: string, payAddress: string, encryptionKeyHex: string): TillKeys",
+        "switchOffProofs(url: string, fetcher?: typeof fetch): Promise<void>",
+        "simulatePayment(input: { url: string; payAddress: string; amount: bigint; fetcher?: typeof fetch }): Promise<{ txHash: ",
+        " }>"
       ],
       "gate": {
-        "run": "node scripts/spike/checkEvidence.mjs done",
+        "run": "npx vitest run tests/fork.test.ts && npm run typecheck && npm run sim:check",
         "expect": "PASS"
       },
-      "commit": "docs: record the withdrawal and the refused spend",
-      "human_gate": true,
-      "gate_profile": "wallet",
+      "commit": "feat: run and check the simulation on a fork of BNB Chain",
+      "human_gate": false,
       "allow_empty": false,
       "status": "pending"
     },
@@ -449,7 +363,7 @@
       "title": "Amounts on screen and aloud",
       "plan": "docs/superpowers/plans/2026-12-26-till.md",
       "depends_on": [
-        "payment-check:1.10"
+        "core:1.1"
       ],
       "effort": "low",
       "model_tier": "fast",
@@ -466,9 +380,7 @@
         "formatUsdt(amount: bigint): string",
         "speechFor(amount: bigint): string"
       ],
-      "requires": [
-        "the real payment check passed"
-      ],
+      "requires": [],
       "gate": {
         "run": "npx vitest run tests/format.test.ts && npm run typecheck",
         "expect": "PASS"
@@ -484,11 +396,10 @@
       "title": "The listener",
       "plan": "docs/superpowers/plans/2026-12-26-till.md",
       "depends_on": [
-        "payment-check:1.2",
-        "payment-check:1.3",
-        "payment-check:1.4",
-        "payment-check:1.5",
-        "payment-check:1.10"
+        "core:1.2",
+        "core:1.3",
+        "core:1.4",
+        "core:1.5"
       ],
       "effort": "high",
       "model_tier": "top",
@@ -532,7 +443,7 @@
       "title": "Voice and a screen that stays on",
       "plan": "docs/superpowers/plans/2026-12-26-till.md",
       "depends_on": [
-        "payment-check:1.10"
+        "core:1.1"
       ],
       "effort": "low",
       "model_tier": "standard",
@@ -549,9 +460,7 @@
         "browserSpeaker(synth?: Pick<SpeechSynthesis, \"speak\">, Utterance?: new (text: string) => SpeechSynthesisUtterance): (text: string) => void",
         "keepAwake(nav?: Navigator, doc?: Document): Promise<() => void>"
       ],
-      "requires": [
-        "the real payment check passed"
-      ],
+      "requires": [],
       "gate": {
         "run": "npx vitest run tests/speaker.test.ts && npm run typecheck",
         "expect": "PASS"
@@ -567,11 +476,10 @@
       "title": "The till page",
       "plan": "docs/superpowers/plans/2026-12-26-till.md",
       "depends_on": [
-        "payment-check:1.1",
-        "payment-check:1.2",
-        "payment-check:1.3",
-        "payment-check:1.5",
-        "payment-check:1.6",
+        "core:1.1",
+        "core:1.3",
+        "core:1.5",
+        "core:1.6",
         "till:2.1",
         "till:2.2",
         "till:2.3"
@@ -585,6 +493,8 @@
           "src/main.tsx",
           "src/ui/App.tsx",
           "src/ui/styles.css",
+          "src/ui/SimBanner.tsx",
+          "src/ui/simNode.ts",
           "src/ui/TillView.tsx",
           "src/ui/TillPage.tsx",
           "src/ui/useTill.ts",
@@ -597,16 +507,18 @@
       },
       "provides": [
         "TillView(props: TillViewProps)",
-        "useTill(keys: TillKeys | undefined, replay?: readonly string[]): TillState",
+        "useTill(keys: TillKeys | undefined, chain: Chain, replay?: readonly string[], live?: boolean): TillState",
+        "SimBanner()",
+        "simUrl(): string",
         "Qr(props: { text: string; label: string })",
         "App with hash routes in src/ui/App.tsx"
       ],
       "requires": [
         "BSC: pinned chain 56 constants from src/chain/bsc",
-        "createChain(fetcher?: typeof fetch): Chain",
+        "createChain(fetcher?: typeof fetch, rpcs?: Rpcs): Chain",
+        "simRpcs(url: string): Rpcs",
         "readPairingCode(code: string): TillKeys",
         "inspectTransaction(chain: Chain, keys: TillKeys, txHash: string, announced: Set<string>): Promise<ScanResult>",
-        "bscChainConfig(fetcher?: typeof fetch): Promise<SupportedChainConfig>",
         "formatUsdt(amount: bigint): string",
         "speechFor(amount: bigint): string",
         "createListener(deps: { chain: Chain; keys: TillKeys; store: TillStore; onPayment(p: Payment): void; onNotice(n: Notice): void; onStatus(s: ListenerStatus): void; now?: () => number }): { tick(): Promise<void> }",
@@ -627,25 +539,24 @@
     {
       "id": "till:2.5",
       "subsystem": "till",
-      "title": "The public demo stall",
+      "title": "The simulated customer and the recorded demo",
       "plan": "docs/superpowers/plans/2026-12-26-till.md",
       "depends_on": [
-        "payment-check:1.1",
-        "payment-check:1.2",
-        "payment-check:1.3",
-        "payment-check:1.5",
-        "payment-check:1.7",
+        "core:1.3",
+        "core:1.5",
+        "core:1.7",
+        "core:1.8",
         "till:2.4"
       ],
       "effort": "medium",
       "model_tier": "top",
       "files": {
         "create": [
-          "src/demo/demo.json",
-          "src/demo/stall.ts",
+          "src/demo/recorded.json",
+          "src/demo/recordedChain.ts",
           "src/ui/DemoPage.tsx",
-          "scripts/demo/publish.ts",
-          "scripts/demo/verify.ts"
+          "src/ui/PayPage.tsx",
+          "scripts/sim/record.ts"
         ],
         "modify": [
           "src/ui/App.tsx"
@@ -655,28 +566,31 @@
         ]
       },
       "provides": [
-        "interface DemoStall { name: string; payAddress: string; encryptionKey: string; payments: string[] }",
-        "demoKeys(data: DemoStall): TillKeys | undefined",
-        "demoFile(keyring: UserKeyring, previous: DemoStall): DemoStall",
-        "npm run demo:publish and npm run demo:verify"
+        "interface Recording { name: string; payAddress: string; encryptionKey: string; receipts: Receipt[] }",
+        "recordedChain(recording: Recording): Chain",
+        "DemoPage()",
+        "PayPage(props: { payAddress: string })"
       ],
       "requires": [
-        "createChain(fetcher?: typeof fetch): Chain",
         "stallKeyring(seed: Uint8Array<ArrayBuffer>): UserKeyring",
         "payAddressOf(keyring: UserKeyring): string",
         "tillKeys(name: string, payAddress: string, encryptionKeyHex: string): TillKeys",
         "inspectTransaction(chain: Chain, keys: TillKeys, txHash: string, announced: Set<string>): Promise<ScanResult>",
-        "createSeed(path?: string): Uint8Array<ArrayBuffer>",
+        "simulatePayment(input: { url: string; payAddress: string; amount: bigint; fetcher?: typeof fetch }): Promise<{ txHash: ",
+        " }>",
+        "anvilArgs(options: { port: number; lan: boolean }): string[]",
+        "startFork(options: { port: number; lan: boolean }): Promise<{ url: string; stop(): void }>",
         "TillView(props: TillViewProps)",
-        "useTill(keys: TillKeys | undefined, replay?: readonly string[]): TillState",
-        "Qr(props: { text: string; label: string })",
+        "useTill(keys: TillKeys | undefined, chain: Chain, replay?: readonly string[], live?: boolean): TillState",
+        "SimBanner()",
+        "simUrl(): string",
         "App with hash routes in src/ui/App.tsx"
       ],
       "gate": {
-        "run": "npx vitest run tests/demo.test.ts && npm run build",
+        "run": "npm run sim:record && npx vitest run tests/demo.test.ts && npm run build",
         "expect": "PASS"
       },
-      "commit": "feat: add a public demo stall that replays real payments",
+      "commit": "feat: add a simulated customer and a recorded demo",
       "human_gate": false,
       "allow_empty": false,
       "status": "pending"
@@ -687,8 +601,7 @@
       "title": "Keep the seed encrypted",
       "plan": "docs/superpowers/plans/2026-12-26-owner.md",
       "depends_on": [
-        "payment-check:1.1",
-        "payment-check:1.10"
+        "core:1.1"
       ],
       "effort": "high",
       "model_tier": "top",
@@ -709,8 +622,7 @@
         "seedFromBackupCode(code: string): Uint8Array<ArrayBuffer>"
       ],
       "requires": [
-        "strip(h: string): string; hexToU8(h: string): Uint8Array<ArrayBuffer>; b64ToHex(b64: string): string",
-        "the real payment check passed"
+        "strip(h: string): string; hexToU8(h: string): Uint8Array<ArrayBuffer>; b64ToHex(b64: string): string"
       ],
       "gate": {
         "run": "npx vitest run tests/vault.test.ts && npm run typecheck",
@@ -727,8 +639,7 @@
       "title": "Create a stall and pair a till",
       "plan": "docs/superpowers/plans/2026-12-26-owner.md",
       "depends_on": [
-        "payment-check:1.1",
-        "payment-check:1.3",
+        "core:1.3",
         "till:2.4",
         "till:2.5",
         "owner:3.1"
@@ -750,11 +661,11 @@
       },
       "provides": [
         "SetupView(props: SetupViewProps)",
-        "StallView(props: { name: string; sendUrl: string; pairingUrl: string; backup?: string; onBackupSaved(): void; children?: ReactNode })",
-        "OwnerPage() with an unlocked keyring"
+        "StallView(props: { name: string; payUrl: string; pairingUrl: string; backup?: string; onBackupSaved(): void })",
+        "OwnerPage()"
       ],
       "requires": [
-        "BSC: pinned chain 56 constants from src/chain/bsc",
+        "SimBanner()",
         "stallKeyring(seed: Uint8Array<ArrayBuffer>): UserKeyring",
         "payAddressOf(keyring: UserKeyring): string",
         "pairingCode(keyring: UserKeyring, name: string): string",
@@ -775,55 +686,6 @@
       "status": "pending"
     },
     {
-      "id": "owner:3.3",
-      "subsystem": "owner",
-      "title": "Cash out from the owner page",
-      "plan": "docs/superpowers/plans/2026-12-26-owner.md",
-      "depends_on": [
-        "payment-check:1.2",
-        "payment-check:1.6",
-        "payment-check:1.9",
-        "owner:3.2"
-      ],
-      "effort": "high",
-      "model_tier": "top",
-      "files": {
-        "create": [
-          "src/ui/owner/CashOutView.tsx",
-          "src/ui/owner/CashOut.tsx"
-        ],
-        "modify": [
-          "src/ui/owner/OwnerPage.tsx"
-        ],
-        "test": [
-          "tests/ui/cashOutView.test.tsx"
-        ]
-      },
-      "provides": [
-        "CashOutView(props: CashOutViewProps)",
-        "CashOut(props: { keyring: UserKeyring })"
-      ],
-      "requires": [
-        "createChain(fetcher?: typeof fetch): Chain",
-        "bscChainConfig(fetcher?: typeof fetch): Promise<SupportedChainConfig>",
-        "estimateFee(parameters: Parameters, fetcher?: typeof fetch): Promise<bigint>",
-        "indexerRecords(discovery: { privateKey: Uint8Array; publicKey: Uint8Array }, fetcher?: typeof fetch): Promise<EncryptedResource[]>",
-        "spendableNotes(keyring: UserKeyring, records: { payload: string }[], isSpent: (nullifier: string) => Promise<boolean>): Promise<Note[]>",
-        "parseDestination(text: string): Destination",
-        "planCashOut(input: { keyring: UserKeyring; notes: Note[]; destination: Destination; chain: SupportedChainConfig; estimate: (p: Parameters) => Promise<bigint>; signingKey?: Uint8Array<ArrayBuffer> }): Promise<CashOutPlan>",
-        "sendCashOut(plan: CashOutPlan, io?: { submit; result; wait }): Promise<string>",
-        "OwnerPage() with an unlocked keyring"
-      ],
-      "gate": {
-        "run": "npx vitest run tests/ui/cashOutView.test.tsx && npm run build",
-        "expect": "PASS"
-      },
-      "commit": "feat: cash out from the owner page",
-      "human_gate": false,
-      "allow_empty": false,
-      "status": "pending"
-    },
-    {
       "id": "release:4.1",
       "subsystem": "release",
       "title": "The app website",
@@ -831,8 +693,7 @@
       "depends_on": [
         "till:2.4",
         "till:2.5",
-        "owner:3.2",
-        "owner:3.3"
+        "owner:3.2"
       ],
       "effort": "medium",
       "model_tier": "standard",
@@ -928,41 +789,6 @@
       "commit": "ci: publish the site with GitHub Pages",
       "human_gate": true,
       "gate_profile": "submission",
-      "allow_empty": false,
-      "status": "pending"
-    },
-    {
-      "id": "release:4.4",
-      "subsystem": "release",
-      "title": "HUMAN \u2014 put real payments in the demo stall",
-      "plan": "docs/superpowers/plans/2026-12-26-release.md",
-      "depends_on": [
-        "till:2.5",
-        "release:4.3"
-      ],
-      "effort": "medium",
-      "model_tier": "top",
-      "files": {
-        "create": [],
-        "modify": [
-          "src/demo/demo.json"
-        ],
-        "test": []
-      },
-      "provides": [
-        "demo stall with confirmed payments"
-      ],
-      "requires": [
-        "npm run demo:publish and npm run demo:verify",
-        "public site URL in docs/evidence/release.json"
-      ],
-      "gate": {
-        "run": "npm run demo:verify",
-        "expect": "PASS"
-      },
-      "commit": "chore: add real payments to the demo stall",
-      "human_gate": true,
-      "gate_profile": "wallet",
       "allow_empty": false,
       "status": "pending"
     }

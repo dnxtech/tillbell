@@ -1,239 +1,168 @@
 # TillBell design
 
-**Status:** written 2026-12-26, awaiting the builder's approval. Every choice made without asking is in §11.
+**Status:** revised 2026-12-27 to the free version (no real money), awaiting the builder's approval. Choices made
+without asking are in §11.
 **Source:** `docs/idea-forge/2026-12-26-tillbell-brief.md`
-**Platform:** BNB Smart Chain **mainnet** (chain 56). AnomaPay has no BNB testnet.
-**Runtime:** a static web app (TypeScript, React 19, Vite 8), no server of our own. Node 22+ for tests and scripts.
+**Platform:** a **local copy (fork) of BNB Smart Chain** with **simulated payments**. Nothing is sent to a live chain.
+**Runtime:** a static web app (TypeScript, React 19, Vite 8) and `anvil` from Foundry. Node 22+. No server of our own.
 **Deadline:** 2027-01-15 23:59 UTC. Track: AnomaPay.
 
 ## 1. What it is and who it is for
 
 A food-stall owner leaves a helper at the counter. The helper needs to know a customer really paid, and must not be able
 to take the money. A spare phone runs TillBell's **till** page: it says each private AnomaPay payment aloud after
-checking it on BNB Chain. The till holds a key that can read the stall's incoming payments and nothing that can spend
-them. The owner's phone runs the **owner** page: it creates the stall, pairs the till and cashes out.
+checking its record. The till holds a key that can read the stall's incoming payments and nothing that can spend them.
 
-## 2. What was checked, and what was not
+This build shows that on a simulation. It is not ready for real money, and every screen says so.
 
-Checked on 2026-12-26, read-only, with no key and no transaction of ours:
+## 2. What was checked (2026-12-27)
 
-| Fact | How |
+### 2.1 No free live service
+
+| Claim | Source |
 |---|---|
-| The adapter emits each payment's encrypted record on-chain as `ResourcePayload(tag, index, blob)` | Read the receipt of a real AnomaPay claim another entrant published (`0x303a66f7…488b16`, block 140141845) |
-| The blob is exactly the ciphertext layout the SDK's decoder reads | 281-byte ciphertext, 12-byte nonce, 33-byte sender key; the 265-byte plaintext equals the size of the decoder's record type |
-| The blob's `tag` is the commitment listed in the same receipt's `ActionExecuted`, with the transfer logic key | Same receipt |
-| That private transfer shows no token movement, amount or Pay Address | Same receipt: five adapter events, no ERC-20 `Transfer` |
-| A spent note can be told apart with `isNullifierContained(bytes32)` on the adapter | `eth_call` returned true for that receipt's nullifier, false for a made-up one |
-| Public RPCs allow browser calls; `bsc-rpc.publicnode.com` serves recent `eth_getLogs` | Tested: 10,000 blocks (about 75 minutes) back works, 12,000 is refused |
-| AnomaPay's backend and indexer allow browser calls from any origin | CORS preflight |
-| Backend routes, request body, result shape and fee rule | Read in the official app's public script at `anomapay.app` |
-| `https://anomapay.app/send?address=<Pay Address>` pre-fills the official app's send page | Same script |
+| AnomaPay's live service lists Ethereum, Base, Arbitrum, BNB Smart Chain and Monad mainnets, no testnet | `GET https://pay.v2.prod.heliax.app/configuration/all` |
+| No deployment on BNB testnet (chain 97), production or staging | `crates/bindings/deployments.json` in `github.com/anoma/pa-evm` and `anoma/anomapay-erc20-forwarder` |
+| Test ("staging") contracts exist on Ethereum Sepolia and Base Sepolia | same files |
+| Using AnomaPay's backend, indexer or prover takes endpoints or credentials from Heliax | `https://docs.anoma.net/build-simple-app` ("contact Heliax for credentials"); `pa-evm` `crates/integration-test/src/envs/e2e/config.rs` (`QUEUE_AUTH_TOKEN`) |
+| The AnomaPay track names no network, no deployment and no "What to submit" list | `https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon`, "Prizes & Judging" |
+| Every entry needs codebase, app website, X post, video; the event asks for "an end-to-end entry that demonstrates the privacy benefit" on BNB Chain | same page, "Overview" |
 
-**Not checked. The real payment check (§9) exists to settle these:**
+So a simulated entry breaks no written rule. Whether judges count it as strong "AnomaPay use" is unknown.
 
-1. A record from a real payment to an SDK-made Pay Address actually decrypts with our key.
-2. `resource.commitment().toHex()` equals the on-chain tag byte for byte.
-3. The official app accepts our Pay Address and the send link.
-4. Our cash-out request is accepted by the backend; the fee and the waiting time.
-5. A spend attempt with only the till's keys fails.
-6. Nothing here has been compiled or run against the SDK. The interfaces were read from its published type files and script.
+### 2.2 The simulation works
+
+Run on 2026-12-27 with `anvil` 1.11.0 forking `bsc-rpc.publicnode.com`:
+
+- The live protocol adapter (`0x96F77C57…053b`, version 2.0.2) checks all proofs with one call to a RISC Zero verifier
+  router (`0x7C1B7b8f…39C7`). Replacing that router's code **on the fork** with one byte (`STOP`) accepts any proof.
+- A hand-built `execute` call then succeeded against the real adapter code (status success, about 172,000 gas).
+- TillBell's own `createChain` read the `ResourcePayload` log, and `checkRecord` returned a 1 USDT payment to the stall.
+  The commitment was in `ActionExecuted` and the nullifier read as spent.
+- A second run about five minutes later on the same node also succeeded. Longer runs are not tested.
+
+### 2.3 Not shown by a simulation
+
+1. That AnomaPay's prover, app or indexer work with TillBell's Pay Address.
+2. That a real record decrypts and matches: our records come from the SDK's primitives, not from AnomaPay's circuit.
+3. **That the till cannot spend.** Spending rules are enforced by the proofs, which the simulation switches off: on the
+   fork anyone can create or spend anything. The claim rests on AnomaPay's design and is shown only as: the till's
+   pairing code contains no spending key.
+4. Fees, waiting time, cash-out.
 
 ## 3. Approaches considered
 
-| | A. Till reads the chain (**chosen**) | B. Till reads AnomaPay's indexer (the brief's sketch) | C. Our own server watches |
-|---|---|---|---|
-| Keys on the stall phone | encryption key only | encryption and discovery keys | none, or all on the server |
-| Third party given a key for the till | none | indexer gets the discovery secret | our server |
-| Depends on | two public RPCs | undocumented indexer API, then RPC | hosting and uptime |
-| Cost | tries to open every payment record on the chain (low volume today) | cheap | a server to run and trust |
-| Weak point | public RPCs keep about 75 minutes of logs | indexer outage silences the till | custody and privacy story gets worse |
-
-A holds fewer secrets and has fewer parties, and every announcement starts from the chain itself. The brief listed it as
-an untested fallback; the receipt in §2 shows the data is there. B stays the fallback if the payment check shows the
-on-chain record does not open (§9.3, F2).
+| | Approach | Result |
+|---|---|---|
+| A | Real payments on BNB mainnet | rejected by the builder: costs money |
+| B | AnomaPay's staging contracts on Sepolia with its prover | needs credentials from the team, and is not BNB Chain |
+| C | **Local fork of BNB Chain, proofs switched off (chosen)** | free, no account, the real adapter code and events |
+| D | Our own copy of the contracts on BNB testnet, proofs switched off | free but needs a funded testnet key and a deploy; not AnomaPay's deployment |
+| E | A recording played in the browser | used as well, for the public website only |
 
 ## 4. Design
 
 ### 4.1 Parts
 
-| Part | Does | Depends on |
-|---|---|---|
-| `src/chain` | pinned contract constants; JSON-RPC client with fallback | public RPCs |
-| `src/core` | stall keys, pairing code, open and check a record, scan logs, format amounts | SDK crypto, `src/chain` |
-| `src/anomapay` | small clients for AnomaPay's backend and indexer (the SDK ships none) | those services |
-| `src/till` + till page | poll, speak, keep the screen awake | `src/core` |
-| `src/owner` + owner page | encrypted seed, pairing QR, balance, cash out | `src/core`, `src/anomapay` |
-| `src/demo` + demo page | published demo view key, replay of real payments by transaction hash | `src/core` |
-| `scripts/spike` | the real payment check | `src/core`, `src/owner` |
+| Part | Does |
+|---|---|
+| `src/chain` | pinned contract addresses; JSON-RPC reader that can point at any RPC |
+| `src/core` | stall keys, pairing code, open and check a record, scan logs, format amounts |
+| `src/sim` | build an encrypted record, submit a simulated payment to an `anvil` node, switch proofs off on it |
+| `scripts/sim` | start the fork, check it end to end, make the website's recording |
+| `src/till` + till page | poll, speak, keep the screen awake |
+| `src/owner` + owner page | encrypted seed, pairing QR, the counter QR that opens the pay page |
+| pay page | the "simulated customer": enter an amount, pay |
+| `src/demo` + demo page | replay a recorded simulation through the same checks, for the public website |
+
+No AnomaPay backend or indexer client, and no cash-out.
 
 ### 4.2 Keys and pairing
 
 - The stall is one AnomaPay account derived from a random 32-byte seed
   (`createUserKeyringFromIkm(seed, "tillbell:stall:v1")`).
-- **Owner phone:** the seed, encrypted with a passphrase (PBKDF2-SHA-256, 600,000 rounds, AES-256-GCM) in local storage,
-  and shown once as a backup code.
-- **Till phone:** the Pay Address (public keys) and the **encryption private key**. Not the authority key (needed to
-  spend), not the nullifier key, not the discovery key.
-- **Pairing:** a QR with `https://<site>/#/till/<code>`; `code` is base64url JSON `{v:1,n,p,e}`. It sits after `#`, so it
-  is never sent to the host.
-- Anyone who has the pairing code can read this stall's incoming payments, past and future. There is no revoke: the
-  remedy is a new stall account.
+- **Owner device:** the seed, encrypted with a passphrase (PBKDF2-SHA-256, 600,000 rounds, AES-256-GCM).
+- **Till phone:** the Pay Address and the **encryption private key**. Not the authority, nullifier or discovery key.
+- **Pairing:** a QR with `#/till/<code>`; `code` is base64url JSON `{v:1,n,p,e}`, after `#`, so never sent to a host.
+- Anyone who has the code can read the stall's incoming records. There is no revoke.
 
 ### 4.3 What the till checks before it speaks
 
-For each `ResourcePayload` log emitted by the adapter address:
+For each `ResourcePayload` log from the adapter address: (1) it opens with the stall's encryption key; (2) not
+ephemeral; (3) transfer logic key; (4) value reference and nullifier commitment are this stall's; (5) quantity above
+zero; (6) recomputed commitment equals the log's tag; (7) the transaction's receipt succeeded and its `ActionExecuted`
+lists the commitment with the transfer logic; (8) not announced before; (9) the token is USDT. Records of one
+transaction are added. A record that opens but fails a check is listed under "Ignored".
 
-1. Try to open the blob with the stall's encryption key. If it does not open, it is someone else's: say nothing.
-2. The record is not ephemeral.
-3. Its logic reference is the pinned transfer logic key.
-4. Its value reference equals the hash of **this stall's** authority and encryption public keys, and its nullifier key
-   commitment is this stall's. Without this a payer could send a record the stall can read but only the payer can spend.
-5. Its quantity is above zero.
-6. Its recomputed commitment equals the log's tag.
-7. A second, independently run RPC returns a successful receipt for that transaction in which the same adapter log
-   exists and an adapter `ActionExecuted` lists the commitment with the transfer logic key.
-8. The commitment has not been announced before.
-9. Its label reference equals the hash of the pinned forwarder and USDT. Any other token is shown as
-   "Payment in another token, not counted" and is not spoken as paid.
-
-Records of one transaction are added together into one announcement. A record that opens but fails a check is listed
-under "Ignored" with the reason, so a look-alike is visible and silent.
+On a fork, check 7 asks the same node as the log, so it is not an independent second source.
 
 ### 4.4 Listening
 
-The till asks `eth_blockNumber`, then `eth_getLogs` for the adapter and the payload topic from the last block it has read,
-every 3 seconds. It waits 3 confirmations. The log RPC list is `bsc-rpc.publicnode.com` (ranges up to 5,000 blocks), then
-`1rpc.io/bnb` (50 blocks). The receipt RPC is `bsc-dataseed.bnbchain.org`. The last read block is stored; after a pause
-longer than about 70 minutes the till says it may have missed payments and tells the helper to check the owner's balance.
+Poll `eth_blockNumber` and `eth_getLogs` every 3 seconds, 3 confirmations. On the fork `anvil` mines a block only when
+a transaction arrives, so the node is started with a block every second. One tap starts speech and a wake lock (where the
+browser allows it). After 30 seconds of failed checks the till says "Not listening".
 
-The page needs one tap ("Start listening") so the browser allows speech; it then speaks "Listening", holds a screen wake
-lock where the browser supports one, and shows the time of its last successful check. If checks fail for 30 seconds it
-shows and speaks "Not listening". A silent till must never look like a working one.
+### 4.5 The simulation
 
-### 4.5 Owner: cash out
+- `npm run sim:start` starts `anvil` as a fork of BNB Smart Chain on port 8545 and replaces the verifier router's code.
+  `-- --lan` also listens on the local network so two phones can join.
+- A simulated payment builds one consumed resource (random nullifier) and one created resource for the stall, encrypts
+  the record to the stall's key, signs the balance proof with a throwaway scalar, and sends `execute` from an account the
+  node itself holds. **No wallet key is in the code.** The website's recording carries the read key of a throwaway
+  simulated stall, on purpose.
+- The simulator refuses any node whose `web3_clientVersion` does not start with `anvil`.
+- The fork reads public state from a public RPC. If it starts failing after a long run, restart it.
+- The till and pay pages reach the node at `http://<page host>:8545`.
 
-1. Fetch `GET /configuration/all`; stop if the adapter, forwarder, USDT or transfer key differ from the pinned values.
-2. Register the stall's discovery key with the indexer if it is unknown, then fetch its records. **This is the one place a
-   third party is given a key**, the same registration the official app makes for any user.
-3. Keep the records that pass checks 2 to 6 and the USDT label, and whose nullifier is not yet on-chain.
-4. Take at most 8 notes, largest first (each adds about 20 seconds of proving). Say how many remain.
-5. Ask for the fee: `max(baseFee, percentageFee)`, repeated until the built amount covers it within 5%.
-6. Send the whole selected total minus the fee to one destination, plus the fee to AnomaPay's fee keys, so nothing returns
-   to the stall as change that the till could mistake for a sale.
-7. The destination is a Pay Address (stays private, the default) or an EVM address (amount and address become public; the
-   page says so).
-8. `POST /transactions/bsc`, then poll `GET /transactions/{requestId}` until `completed` or `failed`.
+### 4.6 Honest labels
 
-### 4.6 Demo stall
-
-A second account whose encryption key is committed to the repository on purpose. The demo page opens a till with it,
-replays the real payments the builder made during the build (a committed list of transaction hashes, each re-checked live
-with checks 1 to 9 and linked to BscScan) and then listens live, so anyone with AnomaPay can pay it and hear it. The page
-states that everything sent to it is public to every visitor. Its authority key is never committed.
-
-### 4.7 Errors
-
-| Case | What the user sees |
-|---|---|
-| All log RPCs fail | "Not listening" after 30 s; retries continue |
-| Second RPC has no receipt yet | retried on the next poll; not announced |
-| AnomaPay config differs from the pinned values | banner: "AnomaPay changed. This till needs an update." |
-| Backend returns HTTP 451 | "AnomaPay is not available from this network" |
-| Indexer returns 401 or 404 for the key | register, retry once |
-| Cash-out `failed` | the backend's message; nothing marked as moved |
-| Fee above half of the selected total | refuse, show both figures |
+- Every page shows "Simulated payments. No real money."
+- No link to `anomapay.app/send` anywhere, and no QR that opens a real wallet: real money sent to a stall could not be
+  taken out again.
+- No "found on BNB Chain" and no explorer link: the till says "confirmed on the simulated chain".
 
 ## 5. Who learns what
 
-| Who | Learns |
-|---|---|
-| Public chain | that AnomaPay settled a private transfer; no amount or Pay Address |
-| Till phone and anyone with its code | every incoming amount and time; no sender |
-| Public RPCs | that some client polls the adapter's logs, and its IP address; which receipts it asks for |
-| AnomaPay prover (payer's payment, owner's cash-out) | the plain details of those transactions |
-| AnomaPay indexer | after the first cash-out, the stall's discovery key |
-
-"Cannot spend" rests on AnomaPay's design (spending needs the authority signature and the nullifier key) until the
-payment check demonstrates it. Funds stay in AnomaPay's contracts; TillBell deploys none. We have not audited them.
+In the simulation everything stays on the builder's machines; the public RPC sees only which state the fork reads.
+On the real network AnomaPay's privacy rules would apply (no amount or address public; the prover sees plain details);
+this build does not demonstrate them.
 
 ## 6. Testing
 
-- Core and owner logic: Vitest in Node, with records built and encrypted by the SDK's own primitives, so every check in
-  §4.3 has a passing and a failing case without a network.
-- RPC, backend and indexer: a fake `fetch`.
-- UI: render tests for the till and owner states; `tsc` and a production build as gates.
-- The chain and AnomaPay themselves: the payment check in §9, run by the builder.
+- Core: Vitest in Node; records built with the SDK, every check of §4.3 with a passing and a failing case.
+- Simulator: unit tests with a fake `fetch`; `npm run sim:check` runs a real fork and needs network access.
+- UI: render tests; `tsc` and a production build.
 
-## 7. Demo (the 15-second money shot)
+## 7. Demo
 
-Stall phone: "Listening with a read-only key. This phone cannot spend." A customer scans the counter QR, sends 1 USDT from
-the AnomaPay app; the proving wait is cut and labelled. The phone says "1 USDT received" and shows "found on BNB Chain".
-Beside it, BscScan shows the transaction with no amount and no address of buyer or stall.
+Laptop: the node and the app. Phone 1, the till: "This phone holds a read-only key." Phone 2, the simulated customer,
+scans the counter QR, enters 1 USDT, taps "Pay (simulated)". Phone 1 says "1 U S D T received". The banner "Simulated
+payments. No real money" stays in frame, and the narration says the proofs are switched off.
 
 ## 8. Out of scope
 
-The customer's paying flow, orders and inventory, hardware speakers, refunds, partial cash-outs, spending from the till,
-accounting, several stalls per phone, spend alerts, tokens other than USDT, languages other than English, our own
-contracts, instant confirmation.
+Real payments, cash-out, AnomaPay's backend and indexer, orders and inventory, refunds, several stalls per phone, tokens
+other than USDT, languages other than English, our own contracts.
 
-## 9. The real payment check (first plan task, `2026-12-26-payment-check.md`)
+## 9. If real money is ever available
 
-Nothing else is built until it passes. It moves real money, so the builder runs every money step.
-
-### 9.1 What the builder must provide
-
-- A **new** wallet on BNB Smart Chain mainnet (chain 56), used for nothing else. Not the shared testnet wallet.
-- In it: **5 USDT** (BEP-20 `0x55d398326f99059ff775485246999027b3197955`) and **0.002 BNB** for the token approval.
-  3 USDT is enough for the check alone; the rest is for rehearsals, filming and the demo stall.
-- A yes to registering the test stall's discovery key with AnomaPay's indexer (cash-out only).
-- About 45 minutes, on a network AnomaPay serves.
-
-### 9.2 Steps and amounts
-
-| # | Who | Step | Money |
-|---|---|---|---|
-| 1 | builder | `npm run spike:keys` makes the test stall and prints its Pay Address and send link | none |
-| 2 | builder | At `anomapay.app`, sign up and deposit **3 USDT** | 3 USDT into the builder's own AnomaPay balance; a little BNB gas |
-| 3 | builder | `npm run spike:watch` in one terminal | none |
-| 4 | builder | In the app, open the send link and send **1 USDT** to the stall; note the fee shown and the time | 1 USDT plus AnomaPay's fee |
-| 5 | script | finds the record, prints each check of §4.3, writes `docs/evidence/payment-check.json` | none |
-| 6 | builder | `npm run spike:spend-with-till-keys` must end in refusal | none expected |
-| 7 | builder | `npm run spike:cashout -- <builder's own wallet address>`, read the fee, type `yes` | the 1 USDT minus the fee returns to the wallet |
-| 8 | builder | open the payment transaction on BscScan and record what it shows | none |
-
-A fee estimate on a payment of this size is unknown; another entrant reported about 0.013 USDT on 0.9 USDT. If the fee
-asked at step 7 is above 0.5 USDT, do not type `yes`; send a second 1 USDT first.
-
-**Money at risk:** if our cash-out turns out not to work, the 1 USDT sent to the stall stays there until it is fixed. The
-seed is kept, so it is not lost. The rest stays spendable in the builder's AnomaPay account.
-
-### 9.3 If the check fails
-
-| | Failure | What happens to the design |
-|---|---|---|
-| F1 | The app will not pay our Pay Address, deposits are paused, or the network is refused | If it is our address format, compare with an address the app shows and fix it. If AnomaPay is closed to the builder and still closed on **2027-01-03**, TillBell cannot be shown; stop and go back to the idea list. |
-| F2 | The record does not open from the chain | Switch the payment source to the indexer (approach B): the pairing code then also carries the discovery key and the indexer gets it. Run `spike:watch -- --indexer`. The till's other checks stay. |
-| F3 | It opens but the commitment or a reference does not match | Fix the encoding and rerun. If the commitment cannot be tied to the on-chain event, TillBell may not say "found on BNB Chain"; stop and report. |
-| F4 | Cash-out is refused | Receiving still works, but real stall money must not go in. Debug against the official app's requests until **2027-01-05**; if it still fails, stop. |
-| F5 | A spend with only the till's keys is accepted | The core claim is false. Stop. |
-| F6 | Proving takes more than 3 minutes | The design holds; the pitch drops the counter-queue use and says so. |
+The earlier plan (a 1 USDT payment from the official app, matched and withdrawn) is in git history at commit `f0ab2c9`
+(`docs/superpowers/plans/2026-12-26-payment-check.md`). It would have to pass before TillBell is used with real money.
 
 ## 10. Submission
 
-Codebase (public repository), app website (static host), X post, video pitch of 2 to 3 minutes. Publishing each of these
-is the builder's step. Draft answers: `docs/gates/submission-draft.md`.
+Public repository, static website (the recorded demo), X post, video of 2 to 3 minutes showing the live fork. Each
+publishing step is the builder's. Draft answers: `docs/gates/submission-draft.md`.
 
 ## 11. Design decisions
 
-| Question | Answer | Source | Open? |
-|---|---|---|---|
-| How does the till find payments? | From chain logs; no indexer | derived; brief listed it as a fallback | **Open** |
-| Which keys go on the till? | Encryption key and public keys only | derived: less than the brief's two keys | follows the above |
-| Which token? | USDT only; others shown, not counted | brief (1 USDT demo) | **Open** |
-| Where can cash-out go? | A Pay Address (default) or an EVM address | derived; brief says "cash out everything" | **Open** |
-| "Everything" with many payments? | 8 notes a run, repeat until empty | derived from proving time | **Open** |
-| Seed or passkey for the stall? | Random seed, passphrase, backup code | derived: passkey support varies | **Open** |
-| Framework and host? | React and Vite, static host (GitHub Pages by default) | brief: free static hosting | **Open** (host) |
-| Speech language? | English | brief | **Open** |
-| Licence? | MIT | derived | **Open** |
-| Build the offline parts before the money arrives? | No: the check is first | session task | **Open** |
+| Question | Answer | Open? |
+|---|---|---|
+| Free route | local fork of BNB Chain, proofs off; recording for the website | **Open** |
+| Ask AnomaPay's team for Sepolia access as an extra | no, unless the builder asks them | **Open** |
+| Cash-out | dropped: it cannot be checked without the service | **Open** |
+| Which token | USDT only | **Open** |
+| Stall secret | random seed, passphrase, backup code | **Open** |
+| Framework and host | React and Vite, GitHub Pages | **Open** (host) |
+| Speech language | English | **Open** |
+| Licence | MIT | **Open** |
