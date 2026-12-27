@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { DemoPage } from "./DemoPage";
+import { LandingPage } from "./LandingPage";
 import { OwnerPage } from "./owner/OwnerPage";
 import { PayPage } from "./PayPage";
 import { TillPage } from "./TillPage";
@@ -19,5 +20,6 @@ export function App() {
   if (page === "owner") return <OwnerPage />;
   if (page === "demo") return <DemoPage />;
   if (page === "pay") return <PayPage payAddress={code ?? ""} />;
-  return <TillPage code={page === "till" ? code : undefined} />;
+  if (page === "till") return <TillPage code={code} />;
+  return <LandingPage />;
 }
