@@ -37,14 +37,22 @@ async function call<T>(fetcher: typeof fetch, url: string, method: string, param
   return body.result;
 }
 
-export function createChain(fetcher: typeof fetch = (input, init) => fetch(input, init)): Chain {
+export interface Rpcs {
+  logRpcs: readonly { url: string; maxRange: number }[];
+  checkRpc: string;
+}
+
+/** One local node serves both roles. */
+export const simRpcs = (url: string): Rpcs => ({ logRpcs: [{ url, maxRange: 5000 }], checkRpc: url });
+
+export function createChain(fetcher: typeof fetch = (input, init) => fetch(input, init), rpcs: Rpcs = BSC): Chain {
   return {
     async blockNumber() {
-      return Number(await call<string>(fetcher, BSC.checkRpc, "eth_blockNumber", []));
+      return Number(await call<string>(fetcher, rpcs.checkRpc, "eth_blockNumber", []));
     },
     async payloadLogs(from, to) {
       let failure: unknown = new Error("No log RPC");
-      for (const rpc of BSC.logRpcs) {
+      for (const rpc of rpcs.logRpcs) {
         try {
           const out: Log[] = [];
           for (let start = from; start <= to; start += rpc.maxRange) {
@@ -65,11 +73,11 @@ export function createChain(fetcher: typeof fetch = (input, init) => fetch(input
       throw failure;
     },
     receipt(txHash) {
-      return call<Receipt | null>(fetcher, BSC.checkRpc, "eth_getTransactionReceipt", [txHash]);
+      return call<Receipt | null>(fetcher, rpcs.checkRpc, "eth_getTransactionReceipt", [txHash]);
     },
     async isSpent(nullifierHex) {
       const data = `0xc1b0bed7${strip(nullifierHex)}`; // isNullifierContained(bytes32)
-      const out = await call<string>(fetcher, BSC.checkRpc, "eth_call", [{ to: BSC.protocolAdapter, data }, "latest"]);
+      const out = await call<string>(fetcher, rpcs.checkRpc, "eth_call", [{ to: BSC.protocolAdapter, data }, "latest"]);
       return BigInt(out) === 1n;
     },
   };
