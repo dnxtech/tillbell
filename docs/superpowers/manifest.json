@@ -217,7 +217,7 @@
       "commit": "feat: confirm payments against a second RPC before reporting them",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "core:1.6",
@@ -254,7 +254,7 @@
       "commit": "feat: let the chain reader use a local node",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "core:1.7",
@@ -304,7 +304,7 @@
       "commit": "feat: simulate a payment on a local fork",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "core:1.8",
@@ -355,7 +355,7 @@
       "commit": "feat: run and check the simulation on a fork of BNB Chain",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "till:2.1",
@@ -388,7 +388,7 @@
       "commit": "feat: format payment amounts for screen and speech",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "till:2.2",
@@ -435,7 +435,7 @@
       "commit": "feat: poll BNB Chain and report each payment once",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "till:2.3",
@@ -468,7 +468,7 @@
       "commit": "feat: speak payments and keep the till screen on",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "till:2.4",
@@ -534,7 +534,7 @@
       "commit": "feat: add the till page",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "till:2.5",
@@ -593,7 +593,7 @@
       "commit": "feat: add a simulated customer and a recorded demo",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "owner:3.1",
@@ -631,7 +631,7 @@
       "commit": "feat: store the stall seed encrypted with a passphrase",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "owner:3.2",
@@ -683,7 +683,7 @@
       "commit": "feat: create a stall and pair a read-only till",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "release:4.1",
@@ -721,7 +721,7 @@
       "commit": "feat: add the landing page",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "release:4.2",
@@ -755,7 +755,7 @@
       "commit": "docs: add README and licence",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "release:4.3",

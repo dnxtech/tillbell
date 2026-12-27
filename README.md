@@ -32,7 +32,12 @@ npm run dev
 ```
 
 Open the printed address, choose "I own a stall", pair a second tab or phone as the till, then pay it from the
-"Simulated customer" page. For phones: `npm run sim:start -- --lan` and `npm run dev -- --host`.
+"Simulated customer" page.
+
+**With two phones** (same Wi-Fi), start the two commands as `npm run sim:start -- --lan` and `npm run dev -- --host`.
+Open the owner page on this computer at `localhost`, which it needs to encrypt the stall's seed; its QR codes then
+carry the computer's network address. Set the phones not to auto-lock: over plain HTTP the page cannot keep the screen
+on. While these run, anyone on your network can reach the simulation.
 
 ## Built at BNB Privacy Hackathon
 

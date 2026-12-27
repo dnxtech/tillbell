@@ -1,6 +1,6 @@
 # TillBell design
 
-**Status:** revised 2026-12-27 to the free version (no real money), awaiting the builder's approval. Choices made
+**Status:** revised 2026-12-27 to the free version (no real money), approved by the builder ("Resume the build"). Choices made
 without asking are in §11.
 **Source:** `docs/idea-forge/2026-12-26-tillbell-brief.md`
 **Platform:** a **local copy (fork) of BNB Smart Chain** with **simulated payments**. Nothing is sent to a live chain.
