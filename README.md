@@ -6,7 +6,7 @@ A spare phone at a food stall says each private AnomaPay-style payment aloud, an
 
 ## Demo
 
-TBD-post-build:demo video URL
+Video, 90 seconds: https://dnxtech.github.io/tillbell/pitch.mp4
 Live app: https://dnxtech.github.io/tillbell/ (the [recorded demo](https://dnxtech.github.io/tillbell/#/demo) replays a run of the simulation)
 
 ## What it does
