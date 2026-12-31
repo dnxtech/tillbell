@@ -790,7 +790,7 @@
       "human_gate": true,
       "gate_profile": "submission",
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     }
   ]
 }
