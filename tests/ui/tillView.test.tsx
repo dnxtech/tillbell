@@ -9,11 +9,11 @@ const base: TillViewProps = {
 };
 
 describe("TillView", () => {
-  it("says it is a simulation, that it cannot spend, and starts on a tap", () => {
+  it("says it is a simulation, that it holds no spending key, and starts on a tap", () => {
     const onStart = vi.fn();
     render(<TillView {...base} onStart={onStart} />);
     expect(screen.getByText("Simulated payments. No real money.")).toBeTruthy();
-    expect(screen.getByText("This phone holds a read-only key. It cannot spend.")).toBeTruthy();
+    expect(screen.getByText("This phone holds a read-only key and no spending key.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Start listening" }));
     expect(onStart).toHaveBeenCalled();
   });

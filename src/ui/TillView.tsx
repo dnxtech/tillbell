@@ -23,7 +23,7 @@ export function TillView(p: TillViewProps) {
     <main className="till">
       <SimBanner />
       <h1>{p.name}</h1>
-      <p className="promise">This phone holds a read-only key. It cannot spend.</p>
+      <p className="promise">This phone holds a read-only key and no spending key.</p>
       {p.status === "idle" && <button onClick={p.onStart}>Start listening</button>}
       {p.status === "stale" && <p role="alert" className="warn">Not listening. Check the simulation node.</p>}
       {p.status === "listening" && (
